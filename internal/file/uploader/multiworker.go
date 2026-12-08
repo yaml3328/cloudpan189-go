@@ -100,7 +100,7 @@ func (muer *MultiUploader) upload() (uperr error) {
 							muer.closeCanceledOnce.Do(func() { // 只关闭一次
 								close(muer.canceled)
 							})
-							uperr = me.Err
+							uperr = me
 							return
 						}
 					}

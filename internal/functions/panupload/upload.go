@@ -15,6 +15,7 @@ package panupload
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"time"
@@ -100,28 +101,33 @@ func (pu *PanUpload) UploadFile(ctx context.Context, partseq int, partOffset int
 	uploadFunc := func(httpMethod, fullUrl string, headers map[string]string) (resp *http.Response, err error) {
 		client := requester.NewHTTPClient()
 		client.SetTimeout(0)
+		client.SetResponseHeaderTimeout(0)
 
-		doneChan := make(chan struct{}, 1)
+		type uploadResponse struct {
+			resp *http.Response
+			err  error
+		}
+		doneChan := make(chan uploadResponse, 1)
 		go func() {
-			resp, err = client.Req(httpMethod, fullUrl, r, headers)
-			doneChan <- struct{}{}
-
-			if resp != nil {
-				// 不可恢复的错误
-				switch resp.StatusCode {
-				case 400, 401, 403, 413, 600:
-					respErr = &uploader.MultiError{
-						Terminated: true,
-					}
-				}
-			}
+			resp, err := client.Req(httpMethod, fullUrl, r, headers)
+			doneChan <- uploadResponse{resp: resp, err: err}
 		}()
 		select {
 		case <-ctx.Done(): // 取消
 			// 返回, 让那边关闭连接
-			return resp, ctx.Err()
-		case <-doneChan:
-			// return
+			return nil, ctx.Err()
+		case response := <-doneChan:
+			resp, err = response.resp, response.err
+			if resp != nil {
+				// 这些状态不可通过重试同一分片恢复，保留状态码供上层显示。
+				switch resp.StatusCode {
+				case 400, 401, 403, 413, 600:
+					respErr = &uploader.MultiError{
+						Err:        fmt.Errorf("上传分片 %d 返回 HTTP %s", partseq, resp.Status),
+						Terminated: true,
+					}
+				}
+			}
 		}
 		return
 	}

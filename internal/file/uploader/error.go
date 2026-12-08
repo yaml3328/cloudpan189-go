@@ -23,5 +23,11 @@ type (
 )
 
 func (me *MultiError) Error() string {
+	if me == nil {
+		return "upload failed"
+	}
+	if me.Err == nil {
+		return "upload failed"
+	}
 	return me.Err.Error()
 }

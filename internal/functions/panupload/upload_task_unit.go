@@ -14,6 +14,7 @@
 package panupload
 
 import (
+	"context"
 	"fmt"
 	"path"
 	"path/filepath"
@@ -244,6 +245,10 @@ func (utu *UploadTaskUnit) upload() (result *taskframework.TaskUnitRunResult) {
 			result.Err = apiError
 		}
 		return
+	})
+	muer.OnCancel(func() {
+		result.ResultMessage = "上传已取消"
+		result.Err = context.Canceled
 	})
 	muer.Execute()
 
