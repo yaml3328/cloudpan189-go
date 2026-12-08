@@ -1,8 +1,12 @@
+# 🆕 v0.1.7 版本更新 - 大文件上传稳定性改进
+
+- 📤 优化大文件上传响应超时处理，减少客户端过早中断
+- 🔎 改进上传错误日志，显示 HTTP 状态和取消原因
+
 # 🆕 v0.1.6 版本更新 - 天翼云盘登录兼容性改进
 
 - 🔐 适配 PC 登录流程，支持获取 APP 会话令牌
 - ✅ 改进验证码处理和登录后的用户信息获取
-- 📤 优化大文件上传响应超时与错误日志，输出更明确的 HTTP 错误信息
 
 # 🆕 v0.1.5 版本更新 - Go 1.23+ 兼容性和错误处理修复
 
@@ -92,9 +96,9 @@
 
 参考例子：
 ```shell
-wget https://github.com/MaurUppi/cloudpan189-go/releases/download/v0.1.6/cloudpan189-go-v0.1.6-linux-amd64.tar.gz
-unzip cloudpan189-go-v0.1.6-linux-amd64.tar.gz
-cd cloudpan189-go-v0.1.6-linux-amd64
+wget https://github.com/yaml3328/cloudpan189-go/releases/download/v0.1.7/cloudpan189-go-v0.1.7-linux-amd64.tar.gz
+unzip cloudpan189-go-v0.1.7-linux-amd64.tar.gz
+cd cloudpan189-go-v0.1.7-linux-amd64
 ./cloudpan189-go
 ```
 
