@@ -271,7 +271,7 @@ Windows
 ![](./assets/images/debug-log-screenshot.png)
 
 # 交流反馈
-提交issue: [issues页面](https://github.com/MaurUppi/cloudpan189-go/issues)   
+提交issue: [issues页面](https://github.com/yaml3328/cloudpan189-go/issues)   
 
 # 鸣谢
 本项目大量借鉴了以下相关项目的功能&成果
