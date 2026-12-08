@@ -15,6 +15,8 @@ package command
 
 import (
 	"fmt"
+	"strings"
+
 	"github.com/tickstep/cloudpan189-api/cloudpan"
 	"github.com/tickstep/cloudpan189-go/cmder"
 	"github.com/tickstep/cloudpan189-go/internal/config"
@@ -55,33 +57,30 @@ func CmdLogin() cli.Command {
 				_ = cli.ShowCommandHelp(c, c.Command.Name)
 				return nil
 			}
-			cloudUser, setupErr := config.SetupUserByCookie(&webToken, &appToken)
-			if cloudUser == nil {
-				// SetupUserByCookie failed, likely due to synthetic token
-				// Create a minimal user with app tokens for basic functionality
-				cloudUser = &config.PanUser{
+			var cloudUser *config.PanUser
+			newMinimalUser := func() *config.PanUser {
+				return &config.PanUser{
 					WebToken:                webToken,
 					AppToken:                appToken,
 					Workdir:                 "/",
 					WorkdirFileEntity:       *cloudpan.NewAppFileEntityForRootDir(),
 					FamilyWorkdir:           "/",
 					FamilyWorkdirFileEntity: *cloudpan.NewAppFileEntityForRootDir(),
-					UID:                     1, // Dummy UID
+					UID:                     1,
 					AccountName:             username,
 					Nickname:                username,
 				}
-				// Try to get real user info with a fresh pan client
-				panClient := cloudpan.NewPanClient(webToken, appToken)
-				if userInfo, err := panClient.GetUserInfo(); err == nil && userInfo != nil {
-					cloudUser.UID = userInfo.UserId
-					cloudUser.AccountName = userInfo.UserAccount
-					cloudUser.Nickname = userInfo.Nickname
-					if cloudUser.Nickname == "" {
-						cloudUser.Nickname = userInfo.UserAccount
-					}
-				} else {
-					fmt.Printf("注意: 无法获取完整用户信息，但登录成功。错误: %v\n", setupErr)
-				}
+			}
+			if strings.HasPrefix(webToken.CookieLoginUser, "APP_LOGIN_") {
+				// Synthetic web cookies cannot retrieve web profile info. Use the
+				// valid PC APP session directly and avoid the expected web timeout.
+				cloudUser = newMinimalUser()
+			} else {
+				cloudUser, _ = config.SetupUserByCookie(&webToken, &appToken)
+			}
+			if cloudUser == nil {
+				// Keep APP-token operations available when web profile lookup fails.
+				cloudUser = newMinimalUser()
 			}
 			// save username / password
 			cloudUser.LoginUserName = config.EncryptString(username)

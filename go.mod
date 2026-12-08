@@ -29,6 +29,4 @@ require (
 	golang.org/x/sys v0.0.0-20200202164722-d101bd2416d5 // indirect
 )
 
-//replace github.com/tickstep/bolt => /Users/tickstep/Documents/Workspace/go/projects/bolt
-//replace github.com/tickstep/library-go => /Users/tickstep/Documents/Workspace/go/projects/library-go
-//replace github.com/tickstep/cloudpan189-api => /Users/tickstep/Documents/Workspace/go/projects/cloudpan189-api
+replace github.com/tickstep/cloudpan189-api => ./third_party/cloudpan189-api

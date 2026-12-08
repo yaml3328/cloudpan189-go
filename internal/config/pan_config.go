@@ -326,20 +326,15 @@ func (c *PanConfig) ActiveUser() *PanUser {
 		for _, u := range c.UserList {
 			if u.UID == c.ActiveUID {
 				if u.PanClient() == nil {
-					// restore client
-					user, err := SetupUserByCookie(&u.WebToken, &u.AppToken)
-					if err != nil {
-						_, _ = logger.Verboseln("setup user error, attempting fallback for synthetic token")
-						// Check if this is a synthetic token (starts with APP_LOGIN_)
-						if strings.HasPrefix(u.WebToken.CookieLoginUser, "APP_LOGIN_") {
-							_, _ = logger.Verboseln("Detected synthetic token, creating fallback client")
-							// Create a basic client using app tokens only
-							u.panClient = cloudpan.NewPanClient(u.WebToken, u.AppToken)
-							// Don't return nil, continue with fallback setup
-						} else {
+					if strings.HasPrefix(u.WebToken.CookieLoginUser, "APP_LOGIN_") {
+						// Synthetic web cookies cannot load portal profile data. Restore
+						// the client from the valid APP session without a web API call.
+						u.panClient = cloudpan.NewPanClient(u.WebToken, u.AppToken)
+					} else {
+						user, err := SetupUserByCookie(&u.WebToken, &u.AppToken)
+						if err != nil {
 							return nil
 						}
-					} else {
 						u.panClient = user.panClient
 						u.Nickname = user.Nickname
 					}

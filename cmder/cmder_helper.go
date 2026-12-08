@@ -95,7 +95,10 @@ func DoLoginHelper(username, password string) (usernameStr, passwordStr string, 
 					apperr = apierror.NewFailedApiError(fmt.Sprintf("登录时发生 panic: %v", r))
 				}
 			}()
-			atoken, apperr = cloudpan.AppLogin(username, password)
+			atoken, apperr = cloudpan.AppLoginWithCaptcha(username, password, func(imagePath string) (string, error) {
+				fmt.Printf("需要图形验证码，请打开图片查看: %s\n", imagePath)
+				return line.State.Prompt("请输入图形验证码 > ")
+			})
 		}()
 
 		// 详细的错误检查和调试信息
